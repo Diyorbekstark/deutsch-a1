@@ -1,0 +1,221 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deutsch entdecken · Hörtexte und Videolektionen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, friendly textbook companion; one job: press play on the right Hörtext or Videolektion.
+   IDEA: the book's own "Hörnummer" box — navy frame, teal bar, number + title + level line.
+   COLOUR and TYPE: book teal #13a89e + navy #0d3b5e on white; Noto Sans (Latin + Cyrillic), like the book.
+   LAYOUT: teal header band, big player card, prev/next, then tabs (Hörtexte / Videolektionen) with a searchable list. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#10283c,#e8eef3);--soft:light-dark(#5a6b7a,#9fb0bf);
+  --navy:light-dark(#0d3b5e,#9cc7e8);--teal:#13a89e;--tealInk:light-dark(#0e7f78,#4fd1c5);
+  --panel:light-dark(#eaf4f9,#162736);--line:light-dark(#d5e2ea,#26384a);--card:light-dark(#ffffff,#132230)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:#0d3b5e;color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
+.badge{background:var(--teal);color:#fff;font-weight:700;font-size:22px;width:46px;height:46px;display:grid;place-items:center;border-radius:6px;flex:none}
+header h1{margin:0;font-size:clamp(20px,3.4vw,30px);line-height:1.1}
+header p{margin:2px 0 0;color:#b9d3e6;font-size:14px}
+.stage{padding:clamp(18px,3vw,34px) 0 10px}
+.player{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+.screen{position:relative;border:2px solid var(--navy);border-radius:6px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.info{border-left:5px solid var(--teal);background:var(--panel);padding:16px 18px;border-radius:0 6px 6px 0}
+.hn{color:var(--tealInk);font-weight:700;margin:0}
+.info h2{margin:2px 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.1;color:var(--navy);text-wrap:balance}
+.meta{color:var(--soft);font-size:14px;margin:0 0 12px}
+.tip{font-size:14px;margin:0 0 4px}.tip i{color:var(--tealInk)}
+.nav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--navy);background:var(--card);color:var(--navy);cursor:pointer}
+button:hover{background:var(--panel)}button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button.play{background:var(--teal);border-color:var(--teal);color:#fff}
+button[disabled]{opacity:.4;cursor:default}
+.lang{display:flex;gap:8px;margin:2px 0 10px}.lang button{min-width:64px}
+.lang button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--navy);color:var(--bg)}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 0 6px}
+.tools h3{margin:0;font-size:20px;color:var(--navy);flex:1 1 220px}
+.tools input{font:inherit;font-size:16px;min-height:44px;width:min(320px,100%);padding:0 12px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.group{margin:20px 0 6px;font-size:15px;color:var(--soft);font-weight:600}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:0;margin:0;list-style:none}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-height:64px;font-weight:400}
+.item img,.item .num{width:88px;aspect-ratio:16/9;border-radius:3px;flex:none;background:var(--panel)}
+.item img{object-fit:cover}
+.item .num{background:var(--navy);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:22px}
+.item b{display:block;color:var(--tealInk);font-size:13px}
+.item span{display:block;font-size:14px;line-height:1.3}
+.item small{display:block;color:var(--soft);font-size:12px;line-height:1.3}
+.item[aria-current=true]{border-color:var(--teal);background:var(--panel)}
+.empty{color:var(--soft);padding:12px 0}
+[hidden]{display:none!important}
+footer{color:var(--soft);font-size:13px;padding:30px 0 40px}
+@media(max-width:760px){.player{grid-template-columns:1fr}.info{border-left-width:4px}}
+@media(prefers-reduced-motion:no-preference){.screen{transition:box-shadow .3s}.screen.flash{box-shadow:0 0 0 4px var(--teal)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="badge">A1</div>
+  <div><h1>DEUTSCH ENTDECKEN · Band 1</h1>
+  <p>54 Hörnummern + 29 Videolektionen · 54 аудио и 29 видеоуроков (RU) · 54 audio va 29 videodars (UZ)</p></div>
+</div></header>
+
+<main class="wrap">
+  <section class="stage">
+    <div class="player">
+      <div class="screen" id="screen"><video id="video" controls playsinline preload="metadata"></video></div>
+      <div class="info">
+        <p class="hn" id="hn">Hörnummer 1</p>
+        <h2 id="title">Wie schreibt man das?</h2>
+        <p class="meta" id="meta">Niveau A1</p>
+        <div class="lang" id="lang" hidden>
+          <button type="button" data-l="ru" aria-pressed="true">RU</button>
+          <button type="button" data-l="uz" aria-pressed="false">UZ</button>
+        </div>
+        <p class="tip" id="tip1"></p>
+        <p class="tip"><i id="tip2"></i></p>
+        <div class="nav">
+          <button class="play" id="play" type="button">▶ Abspielen</button>
+          <button id="prev" type="button" aria-label="Zurück">←</button>
+          <button id="next" type="button" aria-label="Weiter">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-k="a" aria-selected="true">Hörtexte · 54</button>
+      <button type="button" role="tab" data-k="l" aria-selected="false">Videolektionen · 29</button>
+    </div>
+    <div class="tools">
+      <h3 id="listTitle">Alle Hörnummern</h3>
+      <input id="q" type="search" placeholder="Nummer oder Thema suchen…" aria-label="Suche">
+    </div>
+    <div id="lists"></div>
+  </section>
+</main>
+<footer class="wrap">DEUTSCH ENTDECKEN · Band 1 · Niveau A1 · Deutsch Lernstudio. Den QR-Code im Buch scannen — die richtige Hörnummer oder Videolektion öffnet sich direkt.</footer>
+
+<script>
+{
+const L = [["Das Alphabet","Алфавит","Alifbo"],["Ausspracheregeln","Правила произношения","Talaffuz qoidalari"],["Begrüßung und Verabschiedung","Приветствие и прощание","Salomlashish va xayrlashish"],["Personalpronomen","Личные местоимения","Shaxs olmoshlari"],["Sein","Глагол sein (быть)","«Sein» fe’li (boʻlmoq)"],["Haben","Глагол haben (иметь)","«Haben» fe’li (ega boʻlmoq)"],["Verben und ihre Konjugation","Глаголы и их спряжение","Fe’llar va ularning tuslanishi"],["Zahlen","Числа","Sonlar"],["Die Uhrzeit","Время (часы)","Soat (vaqt)"],["Aussagesatz","Повествовательное предложение","Darak gap"],["Fragesatz 1: W-Fragen","Вопросительное предложение 1: вопросы с вопросительным словом","Soʻroq gap 1: soʻroq soʻzli savollar"],["Fragesatz 2: Ja/Nein-Fragen","Вопросительное предложение 2: вопросы «да/нет»","Soʻroq gap 2: «ha/yoʻq» savollari"],["Nomen und Genus","Существительные и род","Otlar va gender (jins)"],["Bestimmter Artikel","Определённый артикль","Aniq artikl"],["Unbestimmter Artikel","Неопределённый артикль","Noaniq artikl"],["Kein Artikel (Nullartikel)","Отсутствие артикля (нулевой артикль)","Artiklsiz qoʻllash (nol artikl)"],["Pluralbildung","Образование множественного числа","Koʻplik yasalishi"],["Verneinung: nicht / kein","Отрицание: nicht / kein","Inkor: nicht / kein"],["Modalverben","Модальные глаголы","Modal fe’llar"],["Trennbare Verben","Глаголы с отделяемой приставкой","Ajraladigan old qoʻshimchali fe’llar"],["Imperativ","Повелительное наклонение","Buyruq mayli"],["Akkusativ","Винительный падеж (Akkusativ)","Tushum kelishigi (Akkusativ)"],["Deklination der Personalpronomen","Склонение личных местоимений","Shaxs olmoshlarining turlanishi"],["Deklination der Possessivpronomen","Склонение притяжательных местоимений","Egalik olmoshlarining turlanishi"],["Präpositionen","Предлоги","Predloglar (koʻmakchilar)"],["Adjektive","Прилагательные","Sifatlar"],["Adverbien","Наречия","Ravishlar"],["Zusammengesetzte Nomen","Сложные существительные","Qoʻshma otlar"],["Konkrete und abstrakte Nomen","Конкретные и абстрактные существительные","Konkret va mavhum otlar"]];
+const T = ['Wie schreibt man das?','Wein oder Wien?','Guten Morgen im Büro','Interview mit Herrn Karimov','Wer ist das auf dem Foto?','Hast du Hunger?','Was machst du am Wochenende?','Anmeldung am Telefon','Durchsage am Bahnhof','Meine Woche','Anmeldung in der Sprachschule','Im Café','Im Klassenzimmer','Im Klassenzimmer','Beim Einkaufen','Im Restaurant','Auf dem Markt','Am Telefon: Keine Zeit','In der Bibliothek','Mein Tag','Anweisungen im Unterricht','Beim Einkaufen','Auf der Party','Wie geht es deiner Familie?','Der Weg zum Bahnhof','Welches Handy ist besser?','Tagesablauf','Im Kaufhaus','Was ist wichtig im Leben?','Beim Bäcker','Im Café','Zur Post','Ein Arzttermin','Im Hotel','Am Bahnhof','Kennenlernen im Kurs','Im Supermarkt','Meine Familie','Das Handy ist kaputt','Die Rechnung','Verabredung','Hobbys','Beim Arzt','Der Stundenplan','Am Bahnhof','Im Kaufhaus','Studentenleben','Mein Beruf: Bäckerin','Das Wetter heute','Anrufbeantworter','Verspätung','Mein Wochenende','Telefonat: Pizza bestellen','Durchsage im Supermarkt'];
+const GROUPS = {
+  a: [[1, 29, 'Kapitel 1–29 · Hörverstehen in den Lektionen'],
+      [30, 44, '8.2 Zusatz-Dialoge · Hörnummer 30–44'],
+      [45, 52, '8.2 Alltag, Interviews, Durchsagen · Hörnummer 45–52'],
+      [53, 54, '8.2b Abschlusstests Hören · Hörnummer 53–54']],
+  l: [[1, 3, 'Hauptkapitel 1'], [4, 7, 'Hauptkapitel 2'], [8, 12, 'Hauptkapitel 3'], [13, 18, 'Hauptkapitel 4'],
+      [19, 21, 'Hauptkapitel 5'], [22, 25, 'Hauptkapitel 6'], [26, 29, 'Hauptkapitel 7']]};
+const MAX = { a: 54, l: 29 };
+const pad = n => String(n).padStart(2, '0');
+const where = n => n <= 29 ? 'Kapitel ' + n : n <= 52 ? 'Abschnitt 8.2' : 'Abschlusstest · Teil ' + (n - 52);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const video = $('video');
+let cur = { k: 'a', n: 1, lang: 'ru' };
+let tab = 'a';
+
+// #a01 = Hörnummer 1 · #l01ru / #l01uz = Videolektion 1 auf Russisch / Usbekisch (#l01 = RU)
+function fromHash() {
+  const m = location.hash.match(/^#(a|l)(\d{1,2})(ru|uz)?$/);
+  if (!m) return { k: 'a', n: 1, lang: 'ru' };
+  const k = m[1], n = +m[2];
+  return n >= 1 && n <= MAX[k] ? { k, n, lang: m[3] || 'ru' } : { k: 'a', n: 1, lang: 'ru' };
+}
+const hashOf = c => '#' + c.k + pad(c.n) + (c.k === 'l' ? c.lang : '');
+const label = (k, n) => k === 'a' ? T[n - 1] : L[n - 1][0];
+
+function show(c, opts = {}) {
+  cur = c;
+  const { k, n, lang } = c;
+  if (k === 'a') {
+    video.poster = 'a' + pad(n) + '.png';
+    video.src = 'a' + pad(n) + '.mp4';
+    $('hn').textContent = 'Hörnummer ' + n;
+    $('meta').textContent = 'Niveau A1 · ' + where(n);
+    $('tip1').textContent = 'Слушай сначала без текста. Транскрипт — в конце книги.';
+    $('tip2').textContent = 'Avval matnsiz tinglang. Transkript — kitob oxirida.';
+  } else {
+    video.removeAttribute('poster');
+    video.src = 'l' + pad(n) + '-' + lang + '.mp4';
+    $('hn').textContent = 'Videolektion ' + n + ' · ' + (lang === 'ru' ? 'Видеоурок на русском' : 'Videodars oʻzbek tilida');
+    $('meta').textContent = 'Niveau A1 · Lektion ' + n + ' · ' + L[n - 1][1] + ' · ' + L[n - 1][2];
+    $('tip1').textContent = 'Посмотри урок, потом сделай упражнения в книге.';
+    $('tip2').textContent = 'Darsni koʻring, keyin kitobdagi mashqlarni bajaring.';
+    for (const b of $('lang').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.l === lang));
+  }
+  $('lang').hidden = k !== 'l';
+  $('title').textContent = label(k, n);
+  $('prev').disabled = n === 1; $('next').disabled = n === MAX[k];
+  document.title = (k === 'a' ? 'Hörnummer ' : 'Videolektion ') + n + ' · ' + label(k, n);
+  if (tab !== k) setTab(k); else markCurrent();
+  if (opts.hash !== false && location.hash !== hashOf(c)) history.replaceState(null, '', hashOf(c));
+  if (opts.scroll) $('screen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const s = $('screen'); s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 500);
+}
+
+function markCurrent() {
+  for (const b of document.querySelectorAll('.item')) b.setAttribute('aria-current', String(cur.k === tab && +b.dataset.n === cur.n));
+}
+
+function setTab(k) {
+  tab = k;
+  for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', String(b.dataset.k === k));
+  $('listTitle').textContent = k === 'a' ? 'Alle Hörnummern' : 'Alle Videolektionen · RU / UZ';
+  renderList();
+}
+
+function renderList() {
+  const q = $('q').value.trim().toLowerCase();
+  const text = n => tab === 'a' ? T[n - 1] : L[n - 1].join(' ');
+  const hit = n => !q || String(n) === q.replace(/^0+/, '') || pad(n).includes(q) || text(n).toLowerCase().includes(q);
+  let html = '';
+  for (const [a, b, name] of GROUPS[tab]) {
+    const ns = []; for (let n = a; n <= b; n++) if (hit(n)) ns.push(n);
+    if (!ns.length) continue;
+    html += '<p class="group">' + esc(name) + '</p><ul class="list">' + ns.map(n =>
+      '<li><button type="button" class="item" data-n="' + n + '">' +
+      (tab === 'a'
+        ? '<img src="a' + pad(n) + '.png" alt="" loading="lazy"><span><b>Hörnummer ' + n + '</b><span>' + esc(T[n - 1]) + '</span></span>'
+        : '<span class="num" aria-hidden="true">' + n + '</span><span><b>Videolektion ' + n + '</b><span>' + esc(L[n - 1][0]) + '</span><small>' + esc(L[n - 1][1]) + ' · ' + esc(L[n - 1][2]) + '</small></span>') +
+      '</button></li>').join('') + '</ul>';
+  }
+  $('lists').innerHTML = html || '<p class="empty">Nichts gefunden · Ничего не найдено · Hech narsa topilmadi</p>';
+  markCurrent();
+}
+
+const step = d => { const n = cur.n + d; if (n >= 1 && n <= MAX[cur.k]) show({ ...cur, n }); };
+$('lists').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) show({ k: tab, n: +b.dataset.n, lang: cur.lang }, { scroll: true }); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) setTab(b.dataset.k); });
+$('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show({ ...cur, lang: b.dataset.l }); });
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('play').addEventListener('click', () => { video.play().catch(() => {}); });
+$('q').addEventListener('input', renderList);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+window.addEventListener('hashchange', () => { const c = fromHash(); if (hashOf(c) !== hashOf(cur)) show(c, { hash: false }); });
+video.addEventListener('ended', () => { $('play').textContent = '↻ Noch einmal'; });
+video.addEventListener('play', () => { $('play').textContent = '▶ Abspielen'; });
+
+const start = fromHash();
+tab = start.k;
+setTab(start.k);
+show(start, { hash: !!location.hash });
+}
+</script>
+</body>
+</html>
